@@ -37,7 +37,7 @@ fun formatRemainingTime(remainingMs: Long): String {
         )
 
         return words.getOrElse(minutes - 1) {
-            minutes.toString()
+            minutes.toString() + " minutes"
         }
     }
 
