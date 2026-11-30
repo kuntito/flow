@@ -33,13 +33,17 @@ import com.example.flow.data.models.AppEvent
 import com.example.flow.data.models.PlaylistItem
 import com.example.flow.data.models.Song
 import com.example.flow.player.PnqItem
+import com.example.flow.ui.components.util.AppSnackBarVisuals
 import com.example.flow.ui.screens.home_screen.components.SongPlayingWithPlayNextSheet
 import com.example.flow.ui.screens.home_screen.components.peek_playlists.DialogPeekPlaylists
 import com.example.flow.ui.screens.home_screen.models.PlaybackRepeatMode
 import com.example.flow.ui.screens.home_screen.components.sleep_timer.SleepTimerDialog
+import com.example.flow.ui.screens.home_screen.models.ObserveAsEvents
 import com.example.flow.ui.screens.home_screen.models.SavePlaylistState
 import com.example.flow.ui.screens.home_screen.models.SleepTimerDuration
 import com.example.flow.ui.screens.home_screen.models.SleepTimerState
+import com.example.flow.ui.screens.playlist_screen.models.PlaylistEvent
+import com.example.flow.ui.theme.colorInfo
 import com.example.flow.ui.theme.colorNeutral
 import kotlinx.coroutines.flow.Flow
 
@@ -85,6 +89,9 @@ fun HomeScreenRoot(
     val activatePlaylist = flowViewModel::activatePlaylist
     val startPlaylist = flowViewModel::onPlayPlaylist
 
+    val playSong: (Song) -> Unit = flowViewModel::playSong
+    val openAddToPlaylist = flowViewModel::openAddToPlaylist
+
     HomeScreen(
         startPlaybackFlow = flowViewModel::onStartPlaybackFlow,
         flowPlaybackState = flowPlaybackState,
@@ -114,7 +121,9 @@ fun HomeScreenRoot(
         stashedPlaylists = stashedPlaylists,
         activatePlaylist = activatePlaylist,
         startPlaylist = startPlaylist,
-        viewActivePlaylist = goToViewPlaylistScreen
+        viewActivePlaylist = goToViewPlaylistScreen,
+        playSong = playSong,
+        onAddSongToPlaylist = openAddToPlaylist,
     )
 }
 
@@ -150,6 +159,8 @@ fun HomeScreen(
     activatePlaylist: (PlaylistItem) -> Unit,
     startPlaylist: (PlaylistItem) -> Unit,
     viewActivePlaylist: (PlaylistItem) -> Unit,
+    playSong: (Song) -> Unit,
+    onAddSongToPlaylist: (Song) -> Unit,
 ) {
     var homeScreenModal by remember {
         mutableStateOf<HomeScreenModal?>(null)
@@ -196,6 +207,28 @@ fun HomeScreen(
             onRestartTimer = onRestartSleepTimer,
             onCancelTimer = onCancelSleepTimer,
         )
+    }
+
+
+    ObserveAsEvents<AppEvent>(
+        flow = appEventsFlow
+    ) { event ->
+        when (event) {
+            is PlaylistEvent.OnAddToPlaylist -> {
+                val message = "added to ${event.playlistName}"
+
+                scope.launch {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(
+                        AppSnackBarVisuals(
+                            message = message,
+                            bgColor = colorInfo,
+                        )
+                    )
+                }
+            }
+            else -> {}
+        }
     }
 
     Scaffold(
@@ -256,6 +289,8 @@ fun HomeScreen(
                             onSavePlaylist = onSavePlaylist,
                             appEventsFlow = appEventsFlow,
                             showSleepTimerDialog = showSleepTimerDialog,
+                            playFromStart = playSong,
+                            addSongToPlaylist = onAddSongToPlaylist,
                         )
                     }
                     FlowPlaybackState.Error -> {
@@ -267,10 +302,10 @@ fun HomeScreen(
             SnackbarHost(
                 hostState = snackbarHostState,
                 snackbar = { data ->
+                    val visuals = data.visuals as? AppSnackBarVisuals
                     AppSnackBar(
                         text = data.visuals.message,
-                        // TODO color based on message type i.e. error message
-                        bgColor = colorNeutral,
+                        bgColor = visuals?.bgColor
                     )
                 }
             )

@@ -50,7 +50,7 @@ fun ViewPlaylistScreenRoot(
         flowViewModel.loadPlaylistSongSet(playlistItem)
     }
 
-    val playSong: (Song) -> Unit = flowViewModel::playSongFromPlaylist
+    val playSong: (Song) -> Unit = flowViewModel::playSong
     val playSongNext: (Song) -> Unit = flowViewModel::playSongNextFromPlaylist
     val playSongLater: (Song) -> Unit = flowViewModel::playSongLaterFromPlaylist
 

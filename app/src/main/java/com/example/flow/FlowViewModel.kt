@@ -656,12 +656,7 @@ class FlowViewModel(
         )
     }
 
-    /**
-     * plays a song associated with a playlist.
-     *
-     * currently, it just plays the song.
-     */
-    fun playSongFromPlaylist(song: Song) {
+    fun playSong(song: Song) {
         handleNextSongPlay(prioritySongId = song.id)
     }
 

@@ -35,6 +35,8 @@ fun SongPlaying(
     playbackRepeatMode: PlaybackRepeatMode,
     albumArtBitmap: Bitmap?,
     showSleepTimerDialog: () -> Unit,
+    playFromStart: (Song) -> Unit,
+    addSongToPlaylist: (Song) -> Unit,
 ) {
     val sectionWidth = 256
 
@@ -49,7 +51,13 @@ fun SongPlaying(
         ) {
             AlbumArtSP(
                 albumArtBitmap = albumArtBitmap,
-                onLongClick = showSleepTimerDialog,
+                showSleepTimerDialog = showSleepTimerDialog,
+                playFromStart = {
+                    playFromStart(playbackUiState.currentSong)
+                },
+                onAddToPlaylist = {
+                    addSongToPlaylist(playbackUiState.currentSong)
+                },
                 size = sectionWidth.toFloat(),
             )
             Spacer(
@@ -67,84 +75,6 @@ fun SongPlaying(
             playbackUiState = playbackUiState,
             repeatMode = playbackRepeatMode,
             width = sectionWidth.toFloat(),
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun SongPlayingPreview() {
-    PreviewColumn {
-        val currentSong = dummySong
-        var isPlaying by remember {
-            mutableStateOf(false)
-        }
-        val onPlay: (Song) -> Unit = {
-            isPlaying = true
-        }
-        val onPause = {
-            isPlaying = false
-        }
-        var repeatMode: PlaybackRepeatMode by remember {
-            mutableStateOf(
-                PlaybackRepeatMode.NoRepeat,
-            )
-        }
-
-        val toggleRepeat: () -> Unit = {
-            val curentRepeatMode = repeatMode
-            repeatMode = when(curentRepeatMode) {
-                PlaybackRepeatMode.NoRepeat -> PlaybackRepeatMode.RepeatWithCount(1)
-                is PlaybackRepeatMode.RepeatWithCount -> {
-                    val currCount = curentRepeatMode.repeatCount
-                    val newCount = currCount + 1
-
-                    val atMaxCount = currCount == PlaybackRepeatMode.RepeatWithCount.MAX_REPEAT_COUNT
-                    if (atMaxCount) {
-                        curentRepeatMode
-                    } else {
-                        PlaybackRepeatMode.RepeatWithCount(newCount)
-                    }
-                }
-            }
-        }
-
-        var playProgress by remember {
-            mutableFloatStateOf(0f)
-        }
-        val onSeekTo: (Float) -> Unit = {
-            playProgress = it
-        }
-
-        val playbackActions = dummyPlaybackActions
-            .copy(
-                continuePlay = {
-                    onPlay(currentSong)
-                },
-                pause = onPause,
-                seekTo = onSeekTo,
-                toggleRepeatMode = toggleRepeat,
-            )
-
-        val playbackUiState = dummyPlaybackUiState
-            .copy(
-                currentSong = currentSong,
-                isPlaying = isPlaying,
-                playProgress = playProgress,
-                playbackActions = playbackActions,
-            )
-
-        val albumArtBitmap = BitmapFactory.decodeResource(
-            LocalContext.current.resources,
-            R.drawable.album_art_placeholder
-        )
-
-
-        SongPlaying(
-            playbackUiState = playbackUiState,
-            playbackRepeatMode = repeatMode,
-            albumArtBitmap = albumArtBitmap,
-            showSleepTimerDialog = {},
         )
     }
 }

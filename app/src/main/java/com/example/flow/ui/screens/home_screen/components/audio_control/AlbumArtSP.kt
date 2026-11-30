@@ -1,39 +1,88 @@
 package com.example.flow.ui.screens.home_screen.components.audio_control
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.util.Log
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.example.flow.R
-import com.example.flow.flowDebugTag
-import com.example.flow.ui.components.util.PreviewColumn
+import com.example.flow.data.models.DropdownMenuOption
+import com.example.flow.ui.components.general.AppDropdownMenuItem
+import com.example.flow.ui.theme.colorAguero
+import com.example.flow.ui.theme.colorKDB
 import com.example.flow.ui.theme.colorTelli
+import kotlinx.coroutines.launch
 
 @Composable
 fun AlbumArtSP(
     modifier: Modifier = Modifier,
     size: Float,
     albumArtBitmap: Bitmap?,
-    onLongClick: () -> Unit,
+    showSleepTimerDialog: () -> Unit,
+    playFromStart: () -> Unit,
+    onAddToPlaylist: () -> Unit,
 ) {
     val boxShape = RoundedCornerShape(8.dp)
+
+    var isDropdownMenuVisible by remember { mutableStateOf(false) }
+    val hideDropdownMenu: () -> Unit = {
+        isDropdownMenuVisible = false
+    }
+
+    val dropdowns = listOf(
+        DropdownMenuOption(
+            label = "add to playlist",
+            onClick = onAddToPlaylist,
+        )
+    )
+
+    val shakeOffset = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+
+    val shakeComponent: () -> Unit = {
+        scope.launch {
+            shakeOffset.animateTo(
+                targetValue = 0f,
+                animationSpec = keyframes {
+                    durationMillis = 300
+                    -8f at 50
+                    8f at 100
+                    -6f at 150
+                    6f at 200
+                    -3f at 250
+                },
+            )
+        }
+    }
+
     Box(
         modifier = modifier
+            .offset {
+                IntOffset(
+                    x = shakeOffset.value.dp.roundToPx(),
+                    y = 0,
+                )
+            }
             .border(
                 width = 0.1.dp,
                 color = colorTelli
@@ -44,13 +93,20 @@ fun AlbumArtSP(
             )
             .size(size.dp)
             .clip(boxShape)
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onLongPress = {
-                        onLongClick()
-                    }
-                )
-            }
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(
+                    color = colorKDB,
+                ),
+                onClick = {
+                    isDropdownMenuVisible = true
+                },
+                onDoubleClick = {
+                    shakeComponent()
+                    playFromStart()
+                },
+                onLongClick = showSleepTimerDialog,
+            )
     ) {
         albumArtBitmap?.let {
             Image(
@@ -61,23 +117,21 @@ fun AlbumArtSP(
                     .fillMaxSize()
             )
         }
-    }
-}
 
-// TODO test this
-@Preview
-@Composable
-private fun AlbumArtSPPreview() {
-    PreviewColumn {
-        val imageBitmap = BitmapFactory.decodeResource(
-            LocalContext.current.resources,
-            R.drawable.album_art_placeholder
-        )
-
-        AlbumArtSP(
-            albumArtBitmap = imageBitmap,
-            size = 256f,
-            onLongClick = {},
-        )
+        DropdownMenu(
+            expanded = isDropdownMenuVisible,
+            containerColor = colorAguero,
+            onDismissRequest = hideDropdownMenu,
+        ) {
+            dropdowns.forEach { option ->
+                AppDropdownMenuItem(
+                    text = option.label,
+                    onClick = {
+                        option.onClick()
+                        isDropdownMenuVisible = false
+                    },
+                )
+            }
+        }
     }
 }

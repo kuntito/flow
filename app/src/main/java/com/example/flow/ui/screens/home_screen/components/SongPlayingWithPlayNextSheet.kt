@@ -42,6 +42,8 @@ fun SongPlayingWithPlayNextSheet(
     onSavePlaylist: (String, List<Song>) -> Unit,
     appEventsFlow: Flow<AppEvent>,
     showSleepTimerDialog: () -> Unit,
+    playFromStart: (Song) -> Unit,
+    addSongToPlaylist: (Song) -> Unit,
 ) {
     Box(
         contentAlignment = Alignment.TopCenter, // for snack bar
@@ -129,6 +131,8 @@ fun SongPlayingWithPlayNextSheet(
                 playbackRepeatMode = playbackRepeatMode,
                 albumArtBitmap = albumArtBitmap,
                 showSleepTimerDialog = showSleepTimerDialog,
+                playFromStart = playFromStart,
+                addSongToPlaylist = addSongToPlaylist,
                 modifier = Modifier
                     .align(Alignment.Center)
             )
@@ -160,101 +164,3 @@ fun SongPlayingWithPlayNextSheet(
         )
     }
 }
-
-//@Preview
-//@Composable
-//private fun SongPlayingWithPlayNextSheetPreview() {
-//    val currentSong = dummySong
-//    var isPlaying by remember {
-//        mutableStateOf(false)
-//    }
-//    val onPlay: (Song) -> Unit = {
-//        isPlaying = true
-//    }
-//    val onPause = {
-//        isPlaying = false
-//    }
-//    var playbackRepeatMode: PlaybackRepeatMode by remember {
-//        mutableStateOf(
-//            PlaybackRepeatMode.NoRepeat,
-//        )
-//    }
-//    val toggleRepeatMode: () -> Unit = {
-//        val curentRepeatMode = playbackRepeatMode
-//        playbackRepeatMode = when(curentRepeatMode) {
-//            PlaybackRepeatMode.NoRepeat -> PlaybackRepeatMode.RepeatWithCount(1)
-//            is PlaybackRepeatMode.RepeatWithCount -> {
-//                val currCount = curentRepeatMode.repeatCount
-//                val newCount = currCount + 1
-//
-//                val atMaxCount = currCount == PlaybackRepeatMode.RepeatWithCount.MAX_REPEAT_COUNT
-//                if (atMaxCount) {
-//                    curentRepeatMode
-//                } else {
-//                    PlaybackRepeatMode.RepeatWithCount(newCount)
-//                }
-//            }
-//        }
-//    }
-//
-//    var playProgress by remember {
-//        mutableFloatStateOf(0f)
-//    }
-//    val onSeekTo: (Float) -> Unit = {
-//        playProgress = it
-//    }
-//
-//    val playbackActions = dummyPlaybackActions
-//        .copy(
-//            continuePlay = {
-//                onPlay(currentSong)
-//            },
-//            pause = onPause,
-//            seekTo = onSeekTo,
-//            toggleRepeatMode = toggleRepeatMode,
-//        )
-//
-//    val playbackUiState = dummyPlaybackUiState
-//        .copy(
-//            currentSong = currentSong,
-//            isPlaying = isPlaying,
-//            playProgress = playProgress,
-//            playbackActions = playbackActions,
-//        )
-//
-//    val albumArtBitmap = BitmapFactory.decodeResource(
-//        LocalContext.current.resources,
-//        R.drawable.album_art_placeholder
-//    )
-//
-//    val x = (1..3).map{
-//        dummyPlayNextSongItem.copy(
-//            id = it,
-//            title = "song $it",
-//            artistStr = "artist $it",
-//        )
-//    }
-//    var playNextSongItems by remember { mutableStateOf(x) }
-//    val onMoveSongInQueue: (Int, Int) -> Unit = { fromIdx, toIdx ->
-//        playNextSongItems = playNextSongItems.toMutableList().apply {
-//            add(toIdx, removeAt(fromIdx))
-//        }
-//    }
-//    val onPlaySongPNQ: (Int) -> Unit = {}
-//    val appEventsFlow = emptyFlow<AppEvent>()
-//
-//    PreviewColumn {
-//        SongPlayingWithPlayNextSheet(
-//            playbackUiState = playbackUiState,
-//            playbackRepeatMode = playbackRepeatMode,
-//            albumArtBitmap = albumArtBitmap,
-//            playNextQueue = playNextSongItems,
-//            savePlaylistState = SavePlaylistState.Idle,
-//            onSavePlaylist = { _, _ -> },
-//            onMoveSongInQueue = onMoveSongInQueue,
-//            onPlaySongPNQ = onPlaySongPNQ,
-//            appEventsFlow = appEventsFlow,
-//            showSleepTimerDialog = {},
-//        )
-//    }
-//}
