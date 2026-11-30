@@ -14,7 +14,6 @@ import com.example.flow.ui.screens.edit_playlist_screen.EditPlaylistScreenRoot
 import com.example.flow.ui.screens.home_screen.HomeScreenRoot
 import com.example.flow.ui.screens.playlist_exclusions_screen.PlaylistExclusionsRoot
 import com.example.flow.ui.screens.playlist_screen.PlaylistScreenRoot
-import com.example.flow.ui.screens.playlist_stash_screen.PlaylistStashRoot
 import com.example.flow.ui.screens.song_search_screen.SongSearchScreenRoot
 import com.example.flow.ui.screens.view_playlist_screen.ViewPlaylistScreenRoot
 import kotlinx.serialization.Serializable
@@ -79,11 +78,6 @@ fun ScreenNavigation(
                         )
                     )
                 },
-                goToPlaylistStash = {
-                    navController.navigate(
-                        AppScreens.PlaylistStashScreen
-                    )
-                }
             )
         }
         composable<AppScreens.ViewPlaylistScreen> { backStackEntry ->
@@ -143,23 +137,6 @@ fun ScreenNavigation(
                 isPlaylistAuto = args.isPlaylistAuto,
             )
         }
-        composable<AppScreens.PlaylistStashScreen> {
-            PlaylistStashRoot(
-                flowViewModel = flowViewModel,
-                navBack = {
-                    navController.popBackStack()
-                },
-                goToViewPlaylist = { playlist ->
-                    navController.navigate(
-                        AppScreens.ViewPlaylistScreen(
-                            playlistId = playlist.id,
-                            playlistName = playlist.name,
-                            isPlaylistAuto = playlist.isAuto,
-                        )
-                    )
-                }
-            )
-        }
     }
 }
 
@@ -193,7 +170,4 @@ sealed class AppScreens {
         val playlistName: String,
         val isPlaylistAuto: Boolean,
     )
-
-    @Serializable
-    object PlaylistStashScreen
 }

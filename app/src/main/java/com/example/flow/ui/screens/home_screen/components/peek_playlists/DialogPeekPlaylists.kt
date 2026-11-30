@@ -27,9 +27,7 @@ import com.example.flow.data.models.PlaylistItem
 import com.example.flow.ui.components.general.AppIconButton
 import com.example.flow.ui.components.util.AppDialog
 import com.example.flow.ui.theme.colorAguero
-import com.example.flow.ui.theme.colorKDB
-import com.example.flow.ui.theme.colorMarcelo
-import com.example.flow.ui.theme.colorRaze
+import com.example.flow.ui.theme.colorIsco
 import com.example.flow.ui.theme.colorTelli
 import com.example.flow.ui.theme.colorTelliAlpha
 import com.example.flow.ui.theme.tsHush
@@ -46,7 +44,7 @@ fun DialogPeekPlaylists(
 
     var isViewingStash by remember { mutableStateOf(false) }
     val visiblePlaylists = if (isViewingStash) stashedPlaylists else playlists
-    val stashIconColor = if (isViewingStash) colorTelli else colorMarcelo
+    val stashIconColor = if (isViewingStash) colorTelli else colorIsco
 
     val bgColor = colorAguero
 

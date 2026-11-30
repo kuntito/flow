@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,9 +33,13 @@ fun PlaylistScreenRoot(
     flowViewModel: FlowViewModel,
     navBack: () -> Unit,
     goToViewPlaylist: (PlaylistItem) -> Unit,
-    goToPlaylistStash: () -> Unit,
 ) {
     val playlistItems by flowViewModel.playlists.collectAsState()
+    val stashedPlaylists by flowViewModel.stashedPlaylists.collectAsState()
+    LaunchedEffect(Unit) {
+        flowViewModel.loadStashedPlaylists()
+    }
+
 
     val appEventsFlow = flowViewModel.appEventsFlow
 
@@ -46,10 +51,12 @@ fun PlaylistScreenRoot(
     val activatePlaylist = flowViewModel::activatePlaylist
 
     val stashPlaylist = flowViewModel::stashPlaylist
+    val unstashPlaylist = flowViewModel::unstashPlaylist
 
     PlaylistScreen(
         navBack = navBack,
         playlistItems = playlistItems,
+        stashedPlaylists = stashedPlaylists,
         appEventsFlow = appEventsFlow,
         viewPlaylist = goToViewPlaylist,
         deletePlaylist = deletePlaylist,
@@ -57,8 +64,8 @@ fun PlaylistScreenRoot(
         activePlaylist = activePlaylist,
         deactivatePlaylist = deactivatePlaylist,
         activatePlaylist = activatePlaylist,
-        goToPlaylistStash = goToPlaylistStash,
         stashPlaylist = stashPlaylist,
+        unstashPlaylist = unstashPlaylist,
     )
 }
 
@@ -67,6 +74,7 @@ fun PlaylistScreen(
     modifier: Modifier = Modifier,
     navBack: () -> Unit,
     playlistItems: List<PlaylistItem>,
+    stashedPlaylists: List<PlaylistItem>,
     appEventsFlow: Flow<AppEvent>,
     viewPlaylist: (PlaylistItem) -> Unit,
     deletePlaylist: (PlaylistItem) -> Unit,
@@ -74,11 +82,24 @@ fun PlaylistScreen(
     activePlaylist: PlaylistItem?,
     deactivatePlaylist: () -> Unit,
     activatePlaylist: (PlaylistItem) -> Unit,
-    goToPlaylistStash: () -> Unit,
     stashPlaylist: (PlaylistItem) -> Unit,
+    unstashPlaylist: (PlaylistItem) -> Unit,
 ) {
     BackHandler(enabled = true) {
         navBack()
+    }
+
+    var isViewingStash by remember { mutableStateOf(false) }
+    LaunchedEffect(stashedPlaylists.isEmpty()) {
+        if (stashedPlaylists.isEmpty()) {
+            isViewingStash = false
+        }
+    }
+
+    val visiblePlaylists = if (isViewingStash) stashedPlaylists else playlistItems
+
+    val toggleStash = {
+        isViewingStash = !isViewingStash
     }
 
     var playlistModal by remember {
@@ -108,12 +129,14 @@ fun PlaylistScreen(
         ) {
             TopBarPlaylistScreen(
                 navBack = navBack,
-                seeStash = goToPlaylistStash,
+                isViewingStash = isViewingStash,
+                hasStash = stashedPlaylists.isNotEmpty(),
+                toggleStash = toggleStash,
             )
-            if (playlistItems.isEmpty()) {
+            if (visiblePlaylists.isEmpty()) {
                 AppCenter {
                     Text(
-                        text = "none, create some.",
+                        text = "nothing yet.",
                         style = tsOrion,
                         color = colorTelli
                             .copy(
@@ -123,7 +146,7 @@ fun PlaylistScreen(
                 }
             } else {
                 ListPlaylist(
-                    items = playlistItems,
+                    items = visiblePlaylists,
                     viewPlaylist = viewPlaylist,
                     triggerDeletePlaylist = triggerDeletePlaylist,
                     playPlaylist = onPlayPlaylist,
@@ -131,14 +154,25 @@ fun PlaylistScreen(
                     deactivatePlaylist = deactivatePlaylist,
                     activatePlaylist = activatePlaylist,
                     dropdownsFor = { playlist ->
-                        listOf(
-                            DropdownMenuOption(
-                                label = "stash",
-                                onClick = {
-                                    stashPlaylist(playlist)
-                                },
+                        if (isViewingStash) {
+                            listOf(
+                                DropdownMenuOption(
+                                    label = "unstash",
+                                    onClick = {
+                                        unstashPlaylist(playlist)
+                                    },
+                                )
                             )
-                        )
+                        } else {
+                            listOf(
+                                DropdownMenuOption(
+                                    label = "stash",
+                                    onClick = {
+                                        stashPlaylist(playlist)
+                                    },
+                                )
+                            )
+                        }
                     },
                 )
             }
