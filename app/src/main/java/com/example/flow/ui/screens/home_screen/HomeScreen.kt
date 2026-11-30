@@ -11,6 +11,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +80,13 @@ fun HomeScreenRoot(
     val deactivatePlaylist: () -> Unit = flowViewModel::deactivatePlaylist
 
     val playlistItems by flowViewModel.playlists.collectAsState()
+
+    val stashedPlaylists by flowViewModel.stashedPlaylists.collectAsState()
+    LaunchedEffect(Unit) {
+        flowViewModel.loadStashedPlaylists()
+    }
+
+
     val activatePlaylist = flowViewModel::activatePlaylist
     val startPlaylist = flowViewModel::onPlayPlaylist
 
@@ -108,6 +116,7 @@ fun HomeScreenRoot(
         activePlaylist = activePlaylist,
         deactivatePlaylist = deactivatePlaylist,
         playlists = playlistItems,
+        stashedPlaylists = stashedPlaylists,
         activatePlaylist = activatePlaylist,
         startPlaylist = startPlaylist,
         viewActivePlaylist = goToViewPlaylistScreen
@@ -142,6 +151,7 @@ fun HomeScreen(
     activePlaylist: PlaylistItem?,
     deactivatePlaylist: () -> Unit,
     playlists: List<PlaylistItem>,
+    stashedPlaylists: List<PlaylistItem>,
     activatePlaylist: (PlaylistItem) -> Unit,
     startPlaylist: (PlaylistItem) -> Unit,
     viewActivePlaylist: (PlaylistItem) -> Unit,
@@ -157,6 +167,7 @@ fun HomeScreen(
     val onPeekPlaylists = {
         homeScreenModal = HomeScreenModal.PeekPlaylists(
             playlists = playlists,
+            stashedPlaylists = stashedPlaylists,
         )
     }
 
@@ -274,6 +285,7 @@ fun HomeScreen(
                         DialogPeekPlaylists(
                             onDismiss = dismissModal,
                             playlists = modal.playlists,
+                            stashedPlaylists = modal.stashedPlaylists,
                             activatePlaylist = { playlist ->
                                 dismissModal()
                                 activatePlaylist(playlist)
@@ -293,6 +305,7 @@ fun HomeScreen(
 // TODO put other modals here.
 sealed interface HomeScreenModal {
     data class PeekPlaylists(
-        val playlists: List<PlaylistItem>
+        val playlists: List<PlaylistItem>,
+        val stashedPlaylists: List<PlaylistItem>,
     ): HomeScreenModal
 }
