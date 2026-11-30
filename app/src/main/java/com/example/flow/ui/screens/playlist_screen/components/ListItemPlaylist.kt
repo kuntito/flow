@@ -48,6 +48,7 @@ fun ListItemPlaylist(
     deactivate: () -> Unit,
     activate: () -> Unit,
     dropdowns: List<DropdownMenuOption> = emptyList(),
+    queueSomeSongs: () -> Unit,
 ) {
     var isDropdownMenuVisible by remember {
         mutableStateOf(false)
@@ -66,6 +67,13 @@ fun ListItemPlaylist(
                 DropdownMenuOption(
                     label = "activate",
                     onClick = activate,
+                )
+            )
+
+            add(
+                DropdownMenuOption(
+                    label = "queue some",
+                    onClick = queueSomeSongs,
                 )
             )
 

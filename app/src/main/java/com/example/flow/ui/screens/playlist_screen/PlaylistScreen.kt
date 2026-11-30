@@ -49,6 +49,8 @@ fun PlaylistScreenRoot(
     val stashPlaylist = flowViewModel::stashPlaylist
     val unstashPlaylist = flowViewModel::unstashPlaylist
 
+    val queueSongsFromPlaylist = flowViewModel::queueSongsFromPlaylist
+
     PlaylistScreen(
         navBack = navBack,
         playlistItems = playlistItems,
@@ -62,6 +64,7 @@ fun PlaylistScreenRoot(
         activatePlaylist = activatePlaylist,
         stashPlaylist = stashPlaylist,
         unstashPlaylist = unstashPlaylist,
+        queueSongsFromPlaylist = queueSongsFromPlaylist,
     )
 }
 
@@ -80,6 +83,7 @@ fun PlaylistScreen(
     activatePlaylist: (PlaylistItem) -> Unit,
     stashPlaylist: (PlaylistItem) -> Unit,
     unstashPlaylist: (PlaylistItem) -> Unit,
+    queueSongsFromPlaylist: (PlaylistItem) -> Unit,
 ) {
     BackHandler(enabled = true) {
         navBack()
@@ -170,6 +174,7 @@ fun PlaylistScreen(
                             )
                         }
                     },
+                    queueSomeSongs = queueSongsFromPlaylist,
                 )
             }
         }

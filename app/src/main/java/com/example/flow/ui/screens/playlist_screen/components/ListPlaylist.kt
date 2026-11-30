@@ -31,6 +31,7 @@ fun ListPlaylist(
     deactivatePlaylist: () -> Unit,
     activatePlaylist: (PlaylistItem) -> Unit,
     dropdownsFor: (PlaylistItem) -> List<DropdownMenuOption> = { emptyList() },
+    queueSomeSongs: (PlaylistItem) -> Unit,
 ) {
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -84,6 +85,9 @@ fun ListPlaylist(
                    activatePlaylist(playlist)
                },
                dropdowns = dropdownsFor(playlist),
+               queueSomeSongs = {
+                   queueSomeSongs(playlist)
+               }
            )
         }
     }

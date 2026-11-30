@@ -686,6 +686,21 @@ class FlowViewModel(
         }
     }
 
+    fun queueSongsFromPlaylist(playlist: PlaylistItem) {
+        // just picking a handful from the playlist
+        //  since some playlists have up to 100 songs.
+        val limit = 20
+
+        viewModelScope.launch {
+            val songs = flowRepo.getRandomPlaylistSongs(
+                playlistId = playlist.id,
+                limit = limit,
+            )
+
+            pnqManager.includeMany(songs)
+        }
+    }
+
     private val _savePlaylistState = MutableStateFlow<SavePlaylistState>(SavePlaylistState.Idle)
     val savePlaylistState = _savePlaylistState.asStateFlow()
     fun onSavePlaylist(

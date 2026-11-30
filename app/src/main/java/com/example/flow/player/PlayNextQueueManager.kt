@@ -89,6 +89,37 @@ class PlayNextQueueManager(
     }
 
     /**
+     * places each song anywhere in the queue,
+     * anywhere but the first position.
+     *
+     * the queue is rebuilt once, so it updates in one go.
+     */
+    fun includeMany(
+        songs: List<Song>
+    ) {
+        if (songs.isEmpty()) return
+
+        val updatedQueue = _playNextQueue.value.toMutableList()
+
+        for (song in songs) {
+            val newItem = PnqItem(song)
+
+            if (updatedQueue.isEmpty()) {
+                updatedQueue.add(newItem)
+            } else {
+                val insertIndex = (1..updatedQueue.size).random()
+                updatedQueue.add(
+                    insertIndex,
+                    newItem
+                )
+            }
+
+        }
+
+        _playNextQueue.value = updatedQueue
+    }
+
+    /**
      * adds songs to the front of the queue.
      */
     fun playTheseNext(songs: List<Song>) {

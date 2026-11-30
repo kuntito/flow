@@ -434,6 +434,27 @@ class FlowRepository(
         return songsFlow
     }
 
+    suspend fun getRandomPlaylistSongs(
+        playlistId: Int,
+        limit: Int,
+    ): List<Song> {
+        val songIds = playlistDao
+            .getPlaylistSongIds(playlistId)
+            .first()
+
+        val sampledSongIds = songIds
+            .shuffled()
+            .take(limit)
+
+        val cachedSongs = songSearchCacheDao.getSongsByIds(sampledSongIds)
+
+        val songs = cachedSongs.mapNotNull {
+            it.toSong()
+        }
+
+        return songs
+    }
+
     suspend fun getPlaylistExclusions(
         playlistId: Int
     ): Flow<List<Song>> {
