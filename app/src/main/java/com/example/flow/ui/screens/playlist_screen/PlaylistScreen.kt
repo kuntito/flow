@@ -36,10 +36,6 @@ fun PlaylistScreenRoot(
 ) {
     val playlistItems by flowViewModel.playlists.collectAsState()
     val stashedPlaylists by flowViewModel.stashedPlaylists.collectAsState()
-    LaunchedEffect(Unit) {
-        flowViewModel.loadStashedPlaylists()
-    }
-
 
     val appEventsFlow = flowViewModel.appEventsFlow
 

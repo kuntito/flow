@@ -80,12 +80,7 @@ fun HomeScreenRoot(
     val deactivatePlaylist: () -> Unit = flowViewModel::deactivatePlaylist
 
     val playlistItems by flowViewModel.playlists.collectAsState()
-
     val stashedPlaylists by flowViewModel.stashedPlaylists.collectAsState()
-    LaunchedEffect(Unit) {
-        flowViewModel.loadStashedPlaylists()
-    }
-
 
     val activatePlaylist = flowViewModel::activatePlaylist
     val startPlaylist = flowViewModel::onPlayPlaylist
