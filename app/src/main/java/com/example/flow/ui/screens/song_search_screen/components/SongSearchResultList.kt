@@ -1,6 +1,7 @@
 package com.example.flow.ui.screens.song_search_screen.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.flow.data.models.Song
+import com.example.flow.formatRemainingTime
 import com.example.flow.ui.components.util.ShrinkableList
 import com.example.flow.ui.theme.colorKDB
 import com.example.flow.ui.theme.colorTelliAlpha
@@ -24,6 +26,8 @@ fun SongSearchResultList(
     onPlaySongNext: (Song) -> Unit,
     onPlaySongLater: (Song) -> Unit,
     addToPlaylist: (Song) -> Unit,
+    queuedCount: Int,
+    queuedDurationMs: Long,
 ) {
     ShrinkableList(
         items = songSearchItems,
@@ -31,6 +35,7 @@ fun SongSearchResultList(
         stickyHeaderContent = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = modifier
                     .fillMaxWidth()
                     .background(color = colorKDB)
@@ -47,6 +52,15 @@ fun SongSearchResultList(
                     color = colorTelliAlpha,
                     style = tsHush,
                 )
+
+
+                if (queuedCount > 0) {
+                    Text(
+                        text = "queued  ${formatRemainingTime(queuedDurationMs)}",
+                        color = colorTelliAlpha,
+                        style = tsHush,
+                    )
+                }
             }
         },
         modifier = modifier

@@ -19,6 +19,7 @@ import androidx.media3.common.util.UnstableApi
 import com.example.flow.FlowViewModel
 import com.example.flow.data.models.AppEvent
 import com.example.flow.data.models.Song
+import com.example.flow.player.PnqItem
 import com.example.flow.ui.components.util.AppSnackBar
 import com.example.flow.ui.components.util.AppSnackBarVisuals
 import com.example.flow.ui.screens.home_screen.models.ObserveAsEvents
@@ -59,6 +60,10 @@ fun SongSearchScreenRoot(
     val onPlaySongLaterFromSearch: (Song) -> Unit = flowViewModel::playSongLaterFromSearch
     val openAddToPlaylist = flowViewModel::openAddToPlaylist
 
+    val playNextQueue by flowViewModel.playNextSongQueue.collectAsState()
+    val queuedCount = playNextQueue.size
+    val queuedDurationMs = playNextQueue.sumOf { it.song.durationMillis.toLong() }
+
     val appEventsFlow = flowViewModel.appEventsFlow
 
     SongSearchScreen(
@@ -70,6 +75,8 @@ fun SongSearchScreenRoot(
         onPlaySongNext = onPlaySongNextFromSearch,
         onPlaySongLater = onPlaySongLaterFromSearch,
         onAddSongToPlaylist = openAddToPlaylist,
+        queuedCount = queuedCount,
+        queuedDurationMs = queuedDurationMs,
         appEventsFlow = appEventsFlow,
     )
 }
@@ -85,6 +92,8 @@ fun SongSearchScreen(
     onPlaySongNext: (Song) -> Unit,
     onPlaySongLater: (Song) -> Unit,
     onAddSongToPlaylist: (Song) -> Unit,
+    queuedCount: Int,
+    queuedDurationMs: Long,
     appEventsFlow: Flow<AppEvent>,
 ) {
     Scaffold(
@@ -156,6 +165,8 @@ fun SongSearchScreen(
                             onPlaySongNext = onPlaySongNext,
                             onPlaySongLater = onPlaySongLater,
                             addToPlaylist = onAddSongToPlaylist,
+                            queuedCount = queuedCount,
+                            queuedDurationMs = queuedDurationMs,
                         )
                     }
                     SongSearchState.FinishedNoResult -> {

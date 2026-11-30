@@ -2,15 +2,24 @@ package com.example.flow.ui.screens.home_screen.components.play_next_queue
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.flow.formatRemainingTime
 import com.example.flow.player.PnqItem
 import com.example.flow.ui.components.util.AppSwipeToDismiss
+import com.example.flow.ui.theme.colorKDB
+import com.example.flow.ui.theme.colorTelliAlpha
+import com.example.flow.ui.theme.tsHush
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -41,6 +50,33 @@ fun PlayNextQueue(
         modifier = modifier
         ,
     ) {
+        stickyHeader {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = modifier
+                    .fillMaxWidth()
+                    .background(color = itemBg)
+                    .padding(
+                        vertical = 4.dp,
+                        horizontal = 16.dp
+                    )
+                ,
+            ) {
+                val songCount = songQueue.size
+                val countText = "$songCount ${if (songCount == 1) "song" else "tracks"}"
+
+                val totalDurationMs = songQueue.sumOf { it.song.durationMillis.toLong() }
+                val durationText = formatRemainingTime(totalDurationMs)
+
+                if (songCount > 0) {
+                    Text(
+                        text = "$countText · $durationText",
+                        color = colorTelliAlpha,
+                        style = tsHush,
+                    )
+                }
+            }
+        }
         itemsIndexed(
             items = songQueue,
             key = { index, item -> item.key }
