@@ -73,7 +73,7 @@ fun ListItemPlaylist(
 
             add(
                 DropdownMenuOption(
-                    label = "delete playlist",
+                    label = "delete",
                     onClick = onDeletePlaylist,
                 )
             )
