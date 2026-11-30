@@ -54,8 +54,6 @@ fun ViewPlaylistScreenRoot(
     val playSongNext: (Song) -> Unit = flowViewModel::playSongNextFromPlaylist
     val playSongLater: (Song) -> Unit = flowViewModel::playSongLaterFromPlaylist
 
-    val removeSongFromPlaylist = flowViewModel::removeSongFromPlaylist
-
     val appEventsFlow = flowViewModel.appEventsFlow
 
     val onPlayPlaylist = {
@@ -83,7 +81,6 @@ fun ViewPlaylistScreenRoot(
         appEventsFlow = appEventsFlow,
         onPlayPlaylist = onPlayPlaylist,
         goToEditPlaylist = goToEditPlaylist,
-        removeSongFromPlaylist = removeSongFromPlaylist,
         activePlaylist = activePlaylist,
         onDeactivatePlaylist = deactivatePlaylist,
         onAddSongToPlaylist = openAddToPlaylist,
@@ -103,7 +100,6 @@ fun ViewPlaylistScreen(
     appEventsFlow: Flow<AppEvent>,
     onPlayPlaylist: () -> Unit,
     goToEditPlaylist: () -> Unit,
-    removeSongFromPlaylist: (Song, PlaylistItem) -> Unit,
     activePlaylist: PlaylistItem?,
     onDeactivatePlaylist: () -> Unit,
     onAddSongToPlaylist: (Song) -> Unit,
@@ -184,12 +180,6 @@ fun ViewPlaylistScreen(
                 playSong = playSong,
                 playSongNext = playSongNext,
                 playSongLater = playSongLater,
-                removeSong = { song ->
-                    removeSongFromPlaylist(
-                        song,
-                        playlist,
-                    )
-                },
                 addSongToPlaylist = { song ->
                     onAddSongToPlaylist(song)
                 },

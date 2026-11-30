@@ -13,7 +13,6 @@ fun PlaylistSongLi(
     onPlaySong: () -> Unit,
     playSongNext: () -> Unit,
     playSongLater: () -> Unit,
-    removeFromPlaylist: () -> Unit,
     addToPlaylist: () -> Unit,
     excludeFromPlaylist: () -> Unit,
 ) {
@@ -21,11 +20,6 @@ fun PlaylistSongLi(
         DropdownMenuOption(
             label = "exclude",
             onClick = excludeFromPlaylist,
-        ),
-        // TODO do i need remove since i now have exclude?
-        DropdownMenuOption(
-            label = "remove song",
-            onClick = removeFromPlaylist,
         ),
     )
     SongLi(

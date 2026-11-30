@@ -29,7 +29,6 @@ fun ListPlaylistSongs(
     playSong: (Song) -> Unit,
     playSongNext: (Song) -> Unit,
     playSongLater: (Song) -> Unit,
-    removeSong: (Song) -> Unit,
     addSongToPlaylist: (Song) -> Unit,
     excludeSongFromPlaylist: (Song) -> Unit,
 ) {
@@ -96,9 +95,6 @@ fun ListPlaylistSongs(
                 },
                 playSongLater = {
                     playSongLater(it)
-                },
-                removeFromPlaylist = {
-                    removeSong(it)
                 },
                 addToPlaylist = {
                     addSongToPlaylist(it)
