@@ -40,6 +40,9 @@ fun SearchSongForPlaylist(
     addAndExcludeAbove: (Song, List<Int>) -> Unit,
     excludeAbove: (List<Int>) -> Unit,
     onPlaySong: (Song) -> Unit,
+    onPlayNext: (Song) -> Unit,
+    onPlayLater: (Song) -> Unit,
+    onAddToAnotherPlaylist: (Song) -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -145,6 +148,15 @@ fun SearchSongForPlaylist(
                             },
                             onPlaySong = {
                                 onPlaySong(song)
+                            },
+                            onPlaySongNext = {
+                                onPlayNext(song)
+                            },
+                            onPlaySongLater = {
+                                onPlayLater(song)
+                            },
+                            addToAnotherPlaylist = {
+                                onAddToAnotherPlaylist(song)
                             }
                         )
                     }

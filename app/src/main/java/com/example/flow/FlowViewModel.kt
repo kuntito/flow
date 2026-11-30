@@ -248,10 +248,10 @@ class FlowViewModel(
             null,
         )
 
-    fun playSongNextFromSearch(
+    fun playSongNext(
         searchedSong: Song
     ) = pnqManager.addNext(searchedSong)
-    fun playSongLaterFromSearch(
+    fun playSongLater(
         searchedSong: Song
     ) = pnqManager.include(searchedSong)
     fun swapSongPlayNextQueue(

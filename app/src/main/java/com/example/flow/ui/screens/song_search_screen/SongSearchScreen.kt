@@ -19,7 +19,6 @@ import androidx.media3.common.util.UnstableApi
 import com.example.flow.FlowViewModel
 import com.example.flow.data.models.AppEvent
 import com.example.flow.data.models.Song
-import com.example.flow.player.PnqItem
 import com.example.flow.ui.components.util.AppSnackBar
 import com.example.flow.ui.components.util.AppSnackBarVisuals
 import com.example.flow.ui.screens.home_screen.models.ObserveAsEvents
@@ -56,8 +55,8 @@ fun SongSearchScreenRoot(
         onBackButtonClick()
     }
 
-    val onPlaySongNextFromSearch: (Song) -> Unit = flowViewModel::playSongNextFromSearch
-    val onPlaySongLaterFromSearch: (Song) -> Unit = flowViewModel::playSongLaterFromSearch
+    val onPlaySongNext: (Song) -> Unit = flowViewModel::playSongNext
+    val onPlaySongLater: (Song) -> Unit = flowViewModel::playSongLater
     val openAddToPlaylist = flowViewModel::openAddToPlaylist
 
     val playNextQueue by flowViewModel.playNextSongQueue.collectAsState()
@@ -72,9 +71,9 @@ fun SongSearchScreenRoot(
         onSongSearchErrorAcknowledged = onSongSearchErrorAcknowledged,
         onBackButtonClick = onBackButtonClick,
         onPlaySongSearchItem = onPlaySongSearchItem,
-        onPlaySongNext = onPlaySongNextFromSearch,
-        onPlaySongLater = onPlaySongLaterFromSearch,
-        onAddSongToPlaylist = openAddToPlaylist,
+        onPlaySongNext = onPlaySongNext, // TODO, consume event and snackbar?
+        onPlaySongLater = onPlaySongLater, // TODO, consume event and snackbar?
+        onAddSongToPlaylist = openAddToPlaylist,  // TODO, consume event and snackbar?
         queuedCount = queuedCount,
         queuedDurationMs = queuedDurationMs,
         appEventsFlow = appEventsFlow,

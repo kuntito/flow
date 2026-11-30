@@ -59,12 +59,19 @@ fun PlaylistExclusionsRoot(
     val addSongToPlaylist = flowViewModel::addSongToPlaylist
     val playSong = flowViewModel::onPlaySong
 
+    val onPlaySongNext: (Song) -> Unit = flowViewModel::playSongNext
+    val onPlaySongLater: (Song) -> Unit = flowViewModel::playSongLater
+    val openAddToPlaylist = flowViewModel::openAddToPlaylist
+
     PlaylistExclusionsScreen(
         navBack = navBack,
         playlist = playlistItem,
         excludedSongs = playlistSongSet.exclusions,
         addSongToPlaylist = addSongToPlaylist,
         onPlaySong = playSong,
+        onPlayNext = onPlaySongNext,
+        onPlayLater = onPlaySongLater,
+        onAddToAnotherPlaylist = openAddToPlaylist,
     )
 }
 
@@ -80,6 +87,9 @@ fun PlaylistExclusionsScreen(
         sendEvent: Boolean,
     ) -> Unit,
     onPlaySong: (Song) -> Unit,
+    onPlayNext: (Song) -> Unit,
+    onPlayLater: (Song) -> Unit,
+    onAddToAnotherPlaylist: (Song) -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -152,6 +162,15 @@ fun PlaylistExclusionsScreen(
                         onExcludeFromPlaylist = null,
                         onAddAndExcludeAbove = null,
                         onExcludeAbove = null,
+                        onPlaySongNext = {
+                            onPlayNext(song)
+                        },
+                        onPlaySongLater = {
+                            onPlayLater(song)
+                        },
+                        addToAnotherPlaylist = {
+                            onAddToAnotherPlaylist(song)
+                        },
                     )
                 }
             }

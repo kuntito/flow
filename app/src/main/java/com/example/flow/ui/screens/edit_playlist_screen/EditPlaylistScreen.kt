@@ -104,6 +104,11 @@ fun EditPlaylistScreenRoot(
 
     val appEventsFlow = flowViewModel.appEventsFlow
 
+    val onPlaySongNext: (Song) -> Unit = flowViewModel::playSongNext
+    val onPlaySongLater: (Song) -> Unit = flowViewModel::playSongLater
+    val openAddToPlaylist = flowViewModel::openAddToPlaylist
+
+
     EditPlaylistScreen(
         navBack = navBack,
         playlist = playlistItem,
@@ -115,6 +120,9 @@ fun EditPlaylistScreenRoot(
         excludeManyFromPlaylist = excludeManyFromPlaylist,
         onPlaySong = playSong,
         goToExclusions = goToExclusions,
+        onPlayNext = onPlaySongNext,  // TODO, consume event and snackbar?
+        onPlayLater = onPlaySongLater,  // TODO, consume event and snackbar?
+        onAddToAnotherPlaylist = openAddToPlaylist,  // TODO, consume event and snackbar?
         appEventsFlow = appEventsFlow,
     )
 }
@@ -132,6 +140,9 @@ fun EditPlaylistScreen(
     excludeManyFromPlaylist: (PlaylistItem, List<Int>) -> Unit,
     onPlaySong: (Song) -> Unit,
     goToExclusions: () -> Unit,
+    onPlayNext: (Song) -> Unit,
+    onPlayLater: (Song) -> Unit,
+    onAddToAnotherPlaylist: (Song) -> Unit,
     appEventsFlow: Flow<AppEvent>,
 ) {
     val snackBarHostState = remember {
@@ -205,6 +216,9 @@ fun EditPlaylistScreen(
                     )
                 },
                 onPlaySong = onPlaySong,
+                onPlayNext = onPlayNext,
+                onPlayLater = onPlayLater,
+                onAddToAnotherPlaylist = onAddToAnotherPlaylist,
             )
             SnackbarHost(
                 hostState = snackBarHostState,
