@@ -69,8 +69,8 @@ fun ClickableSurface(
                     bounded = isRippleBounded,
                 ), // Change the ripple color here
                 onClick = onClick,
-                onDoubleClick = { onDoubleClick?.invoke() },
-                onLongClick = { onLongClick?.invoke() }
+                onDoubleClick = onDoubleClick,
+                onLongClick = onLongClick
             )
             .alpha(
                 when {
