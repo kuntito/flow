@@ -52,7 +52,6 @@ fun SongSearchScreenRoot(
         searchQuery: String
     ) -> Unit = { songId, searchQuery ->
         flowViewModel.onPlaySongFromSearch(songId, searchQuery)
-        onBackButtonClick()
     }
 
     val onPlaySongNext: (Song) -> Unit = flowViewModel::playSongNext
