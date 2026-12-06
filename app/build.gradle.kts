@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.flow"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
         versionCode = 8
         versionName = "1.08"
