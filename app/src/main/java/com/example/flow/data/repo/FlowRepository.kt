@@ -383,9 +383,12 @@ class FlowRepository(
 
     /**
      * auto playlists are shown first.
+     *
+     * with `isSortedByName`, each group is also sorted a to z.
      */
     private fun orderPlaylistItems(
         entities: List<PlaylistEntity>,
+        isSortedByName: Boolean = false,
     ): List<PlaylistItem> {
         val playlists = entities.map {
             PlaylistItem(
@@ -401,7 +404,14 @@ class FlowRepository(
             it.isAuto
         }
 
-        return autoPlaylists + regularPlaylists
+        if (isSortedByName) {
+            val sortedAutoPlaylists = autoPlaylists.sortedBy { it.name.lowercase() }
+            val sortedRegularPlaylists = regularPlaylists.sortedBy { it.name.lowercase() }
+
+            return sortedAutoPlaylists + sortedRegularPlaylists
+        } else {
+            return autoPlaylists + regularPlaylists
+        }
     }
 
     suspend fun getPlaylists(): List<PlaylistItem> {
@@ -413,7 +423,10 @@ class FlowRepository(
     suspend fun getStashedPlaylists(): List<PlaylistItem> {
         val entities = playlistDao.getStashedPlaylists()
 
-        return orderPlaylistItems(entities)
+        return orderPlaylistItems(
+            entities,
+            isSortedByName = true,
+        )
     }
 
     suspend fun stashPlaylist(playlistId: Int) {
