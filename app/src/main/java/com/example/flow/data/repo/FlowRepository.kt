@@ -398,8 +398,6 @@ class FlowRepository(
             )
         }
 
-        // auto playlists first, then regular ones.
-        // partition keeps each group in its original order.
         val (autoPlaylists, regularPlaylists) = playlists.partition {
             it.isAuto
         }
