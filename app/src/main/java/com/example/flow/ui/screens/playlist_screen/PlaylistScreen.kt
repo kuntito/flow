@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.media3.common.util.UnstableApi
@@ -89,7 +90,7 @@ fun PlaylistScreen(
         navBack()
     }
 
-    var isViewingStash by remember { mutableStateOf(false) }
+    var isViewingStash by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(stashedPlaylists.isEmpty()) {
         if (stashedPlaylists.isEmpty()) {
             isViewingStash = false
