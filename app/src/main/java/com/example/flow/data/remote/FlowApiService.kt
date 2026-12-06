@@ -3,6 +3,7 @@ package com.example.flow.data.remote
 import com.example.flow.data.remote.helpers.ApiCallInfo
 import com.example.flow.data.remote.helpers.safeApiCall
 import com.example.flow.data.remote.response_models.GetCacheItemsSongSearchResponse
+import com.example.flow.data.remote.response_models.GetEarwormsResponse
 import com.example.flow.data.remote.response_models.GetNextSongResponse
 import com.example.flow.data.remote.response_models.GetSongByIdResponse
 import com.example.flow.data.remote.response_models.ListenEventApi
@@ -54,6 +55,9 @@ interface FlowApiService {
     suspend fun syncListenHistory(
         @Body body: SyncListenHistoryBody
     ): SyncListenHistoryResponse
+
+    @GET("api/flow/earworms")
+    suspend fun getEarworms(): GetEarwormsResponse
 }
 
 /**
@@ -152,6 +156,15 @@ class FlowApiDataSource(
                 )
 
                 api.syncListenHistory(body)
+            }
+        )
+    )
+
+    suspend fun safeGetEarworms() = safeApiCall(
+        ApiCallInfo(
+            "fetches the songs you'd want to listen to",
+            fn = {
+                api.getEarworms()
             }
         )
     )

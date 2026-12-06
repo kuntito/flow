@@ -144,9 +144,9 @@ class FlowRepository(
      * returns null if all fails.
      */
     suspend fun fetchNextSong(
-        useCache: Boolean = false
+        isOfflinePlay: Boolean = false
     ): Song? {
-        if (useCache) {
+        if (isOfflinePlay) {
             return fetchNextSongFromCache()
         }
 
@@ -162,6 +162,16 @@ class FlowRepository(
         return songFromApi
     }
 
+    // TODO offline play should pick by song recency, not cache recency.
+    //  right now it plays the song with the oldest lru_cache recency,
+    //  which is really the eviction clock, bumped on lookups and downloads.
+    //  .
+    //  instead, take every cached song whose file exists,
+    //  look up each one's recency in song_search_cache,
+    //  and play the oldest. never-played songs count as oldest.
+    //  .
+    //  song recency is synced across devices and updated when a song is served,
+    //  so the next pick still moves on by itself.
     suspend fun fetchNextSongFromCache(): Song? {
         val itemSongFileCache = lruSongCache.getLeastRecentCached() ?: return null
         val itemSongSearchCache = songSearchCacheDao.getSongById(
@@ -774,6 +784,23 @@ class FlowRepository(
                 songIds = songIds,
             )
         }
+    }
+
+    suspend fun getEarworms(): Boolean {
+        val response = flowDs.safeGetEarworms() ?: return false
+        val songs = response.songs ?: return false
+
+        val cachedSongIds = lruSongCache.getCachedSongIds(
+            songs.map { it.id }
+        )
+
+        val songsToDownload = songs.filter { song ->
+            song.id !in cachedSongIds
+        }
+
+        lruSongCache.downloadAndScatter(songsToDownload)
+
+        return true
     }
 }
 

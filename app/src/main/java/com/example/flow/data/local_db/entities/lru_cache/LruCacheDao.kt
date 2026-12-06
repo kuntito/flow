@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 
 @Dao
 interface LruCacheDao {
@@ -24,4 +25,28 @@ interface LruCacheDao {
 
     @Query("DELETE FROM lru_cache WHERE songId = :songId")
     suspend fun delete(songId: Int)
+
+    @Query("SELECT * FROM lru_cache WHERE songId IN (:songIds)")
+    suspend fun getExisting(songIds: List<Int>): List<LruCacheEntity>
+
+    @Query("SELECT * FROM lru_cache WHERE songId = :songId")
+    suspend fun getEntryBySongId(songId: Int): LruCacheEntity?
+
+    @Query("SELECT * FROM lru_cache WHERE songId != :songId ORDER BY RANDOM() LIMIT 1")
+    suspend fun getRandomOtherEntry(songId: Int): LruCacheEntity?
+
+    @Transaction
+    suspend fun swapRecencyWithRandom(songId: Int) {
+        val entry = getEntryBySongId(songId) ?: return
+        val partner = getRandomOtherEntry(songId) ?: return
+
+        setRecency(
+            songId = entry.songId,
+            recency = partner.recency,
+        )
+        setRecency(
+            songId = partner.songId,
+            recency = entry.recency,
+        )
+    }
 }

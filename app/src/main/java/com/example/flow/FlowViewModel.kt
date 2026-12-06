@@ -13,6 +13,7 @@ import com.example.flow.data.repo.FlowRepository
 import com.example.flow.helper_classes.AlbumArtLoader
 import com.example.flow.helper_classes.NextSongManager
 import com.example.flow.helper_classes.SongSearchManager
+import com.example.flow.player.EarwormsSchedule
 import com.example.flow.player.NotificationPlayerVmBridge
 import com.example.flow.player.OfflinePlayManager
 import com.example.flow.player.PlayNextQueueManager
@@ -277,7 +278,7 @@ class FlowViewModel(
         },
         updateCache = ::updateCache,
         fetchSpecificSong = flowRepo::fetchSongById,
-        fetchNextSong = flowRepo::fetchNextSong,
+        fetchNextSong = { flowRepo.fetchNextSong(isOfflinePlay = true) },
         coroutineScope = viewModelScope,
         isOfflinePlay = isOfflinePlay,
         activePlaylist = activePlaylist,
@@ -424,6 +425,17 @@ class FlowViewModel(
         albumArtBitmap = albumArtLoader.albumArtBitmap
     )
 
+    private val earwormsSchedule = EarwormsSchedule(appContext)
+
+    private suspend fun refreshEarwormsIfDue() {
+        if (earwormsSchedule.hasRunToday()) return
+
+        val isFetched = flowRepo.getEarworms()
+        if (isFetched) {
+            earwormsSchedule.markRunToday()
+        }
+    }
+
 
     init {
         // TODO, start here, search plays never leave the device.
@@ -446,6 +458,7 @@ class FlowViewModel(
 
         viewModelScope.launch {
             flowRepo.syncListenHistory()
+            refreshEarwormsIfDue()
         }
 
         viewModelScope.launch {
