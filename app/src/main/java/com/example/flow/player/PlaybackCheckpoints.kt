@@ -43,6 +43,11 @@ class PlaybackCheckpoints(
             trackedPositionMs = playerPositionMs
         }
 
+        val isBackAtStart = playerPositionMs < acceptableGapMs
+        if (isBackAtStart) {
+            isListenLogged = false
+        }
+
         if (isSongListened && !isListenLogged) {
             onSongListened(songId)
             isListenLogged = true
