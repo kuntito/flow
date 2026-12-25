@@ -89,7 +89,7 @@ fun HomeScreenRoot(
     val activatePlaylist = flowViewModel::activatePlaylist
     val startPlaylist = flowViewModel::onPlayPlaylist
 
-    val playSong: (Song) -> Unit = flowViewModel::playSong
+    val playFromStart: (Song) -> Unit = flowViewModel::onPlayFromStart
     val openAddToPlaylist = flowViewModel::openAddToPlaylist
 
     HomeScreen(
@@ -122,7 +122,7 @@ fun HomeScreenRoot(
         activatePlaylist = activatePlaylist,
         startPlaylist = startPlaylist,
         viewActivePlaylist = goToViewPlaylistScreen,
-        playSong = playSong,
+        playFromStart = playFromStart,
         onAddSongToPlaylist = openAddToPlaylist,
     )
 }
@@ -159,7 +159,7 @@ fun HomeScreen(
     activatePlaylist: (PlaylistItem) -> Unit,
     startPlaylist: (PlaylistItem) -> Unit,
     viewActivePlaylist: (PlaylistItem) -> Unit,
-    playSong: (Song) -> Unit,
+    playFromStart: (Song) -> Unit,
     onAddSongToPlaylist: (Song) -> Unit,
 ) {
     var homeScreenModal by remember {
@@ -289,7 +289,7 @@ fun HomeScreen(
                             onSavePlaylist = onSavePlaylist,
                             appEventsFlow = appEventsFlow,
                             showSleepTimerDialog = showSleepTimerDialog,
-                            playFromStart = playSong,
+                            playFromStart = playFromStart,
                             addSongToPlaylist = onAddSongToPlaylist,
                         )
                     }
