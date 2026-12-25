@@ -17,9 +17,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.flow.data.models.Song
 import com.example.flow.formatRemainingTime
+import com.example.flow.ui.components.util.AppCenter
 import com.example.flow.ui.theme.colorKDB
 import com.example.flow.ui.theme.colorTelli
+import com.example.flow.ui.theme.colorTelliAlpha
 import com.example.flow.ui.theme.tsHush
+import com.example.flow.ui.theme.tsOrion
 
 
 @Composable
@@ -32,6 +35,17 @@ fun ListPlaylistSongs(
     addSongToPlaylist: (Song) -> Unit,
     excludeSongFromPlaylist: (Song) -> Unit,
 ) {
+   if (songs.isEmpty()) {
+       AppCenter {
+           Text(
+               text = "no tracks.",
+               color = colorTelliAlpha,
+               style = tsOrion,
+           )
+       }
+       return
+   }
+
     val totalDurationMs = songs.sumOf { it.durationMillis.toLong() }
     val durationText = formatRemainingTime(totalDurationMs)
 
