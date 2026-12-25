@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.flow.R
 import com.example.flow.ui.components.general.AppIconButton
+import com.example.flow.ui.components.util.AppPlaylistIcon
 import com.example.flow.ui.components.util.AppSoundBars
 import com.example.flow.ui.theme.colorTelli
 import com.example.flow.ui.theme.tsOrion
@@ -55,10 +56,17 @@ fun TopBarViewPlaylistScreen(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(
+                space = 6.dp,
+                alignment = Alignment.CenterHorizontally,
+            ),
             modifier = Modifier
             ,
         ) {
+            AppPlaylistIcon(
+                iconSize = 24,
+                isAuto = isPlaylistAuto,
+            )
             Text(
                 text = playlistName,
                 style = tsOrion
