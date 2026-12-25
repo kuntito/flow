@@ -381,6 +381,17 @@ class FlowRepository(
         }
     }
 
+    suspend fun createPlaylist(
+        playlistName: String,
+    ) {
+        val trimmedName = playlistName.trim()
+        if (trimmedName.isBlank()) return
+        playlistDao.createPlaylist(
+            name = trimmedName,
+            songIds = emptyList(),
+        )
+    }
+
     /**
      * auto playlists are shown first.
      *

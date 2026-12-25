@@ -21,6 +21,7 @@ import com.example.flow.data.models.AppEvent
 import com.example.flow.data.models.DropdownMenuOption
 import com.example.flow.data.models.PlaylistItem
 import com.example.flow.ui.components.util.AppCenter
+import com.example.flow.ui.screens.playlist_screen.components.DialogCreatePlaylist
 import com.example.flow.ui.screens.playlist_screen.components.ListPlaylist
 import com.example.flow.ui.screens.playlist_screen.components.TopBarPlaylistScreen
 import com.example.flow.ui.screens.view_playlist_screen.components.DialogDeletePlaylist
@@ -41,6 +42,7 @@ fun PlaylistScreenRoot(
     val appEventsFlow = flowViewModel.appEventsFlow
 
     val deletePlaylist = flowViewModel::deletePlaylist
+    val createPlaylist = flowViewModel::createPlaylist
     val onPlayPlaylist = flowViewModel::onPlayPlaylist
 
     val activePlaylist by flowViewModel.activePlaylist.collectAsState()
@@ -51,6 +53,10 @@ fun PlaylistScreenRoot(
     val unstashPlaylist = flowViewModel::unstashPlaylist
 
     val queueSongsFromPlaylist = flowViewModel::queueSongsFromPlaylist
+    val allPlaylists = playlistItems + stashedPlaylists
+    val allPlaylistNames = allPlaylists
+        .map { it.name }
+        .toSet()
 
     PlaylistScreen(
         navBack = navBack,
@@ -59,6 +65,7 @@ fun PlaylistScreenRoot(
         appEventsFlow = appEventsFlow,
         viewPlaylist = goToViewPlaylist,
         deletePlaylist = deletePlaylist,
+        createPlaylist = createPlaylist,
         onPlayPlaylist = onPlayPlaylist,
         activePlaylist = activePlaylist,
         deactivatePlaylist = deactivatePlaylist,
@@ -66,6 +73,7 @@ fun PlaylistScreenRoot(
         stashPlaylist = stashPlaylist,
         unstashPlaylist = unstashPlaylist,
         queueSongsFromPlaylist = queueSongsFromPlaylist,
+        allPlaylistNames = allPlaylistNames,
     )
 }
 
@@ -78,6 +86,7 @@ fun PlaylistScreen(
     appEventsFlow: Flow<AppEvent>,
     viewPlaylist: (PlaylistItem) -> Unit,
     deletePlaylist: (PlaylistItem) -> Unit,
+    createPlaylist: (String) -> Unit,
     onPlayPlaylist: (PlaylistItem) -> Unit,
     activePlaylist: PlaylistItem?,
     deactivatePlaylist: () -> Unit,
@@ -85,6 +94,7 @@ fun PlaylistScreen(
     stashPlaylist: (PlaylistItem) -> Unit,
     unstashPlaylist: (PlaylistItem) -> Unit,
     queueSongsFromPlaylist: (PlaylistItem) -> Unit,
+    allPlaylistNames: Set<String>,
 ) {
     BackHandler(enabled = true) {
         navBack()
@@ -133,6 +143,9 @@ fun PlaylistScreen(
                 isViewingStash = isViewingStash,
                 hasStash = stashedPlaylists.isNotEmpty(),
                 toggleStash = toggleStash,
+                onAddClick = {
+                    playlistModal = PlaylistModal.CreatePlaylist
+                }
             )
             if (visiblePlaylists.isEmpty()) {
                 AppCenter {
@@ -191,6 +204,16 @@ fun PlaylistScreen(
                         }
                     )
                 }
+                PlaylistModal.CreatePlaylist -> {
+                    DialogCreatePlaylist(
+                        onDismiss = dismissModal,
+                        onCreatePlaylist = { playlistName ->
+                            dismissModal()
+                            createPlaylist(playlistName)
+                        },
+                        allPlaylistNames = allPlaylistNames,
+                    )
+                }
             }
 
         }
@@ -201,4 +224,6 @@ sealed interface PlaylistModal {
     data class DeletePlaylist(
         val playlist: PlaylistItem,
     ) : PlaylistModal
+
+    data object CreatePlaylist: PlaylistModal
 }

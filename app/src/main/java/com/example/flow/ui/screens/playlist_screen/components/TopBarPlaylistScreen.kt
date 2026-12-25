@@ -32,6 +32,7 @@ fun TopBarPlaylistScreen(
     isViewingStash: Boolean,
     hasStash: Boolean,
     toggleStash: () -> Unit,
+    onAddClick: () -> Unit,
 ) {
     val iconSize = 24
     val stashIconColor = if (isViewingStash) colorTelli else colorIsco
@@ -104,6 +105,12 @@ fun TopBarPlaylistScreen(
                     modifier = Modifier
                 )
             }
+            AppIconButton(
+                iconRes = R.drawable.ic_add,
+                color = colorTelli,
+                size = iconSize,
+                onClick = onAddClick,
+            )
         }
     }
 }

@@ -850,6 +850,16 @@ class FlowViewModel(
         }
     }
 
+    fun createPlaylist(playlistName: String) {
+        viewModelScope.launch {
+            flowRepo.createPlaylist(
+                playlistName = playlistName
+            )
+
+            loadAllPlaylists()
+        }
+    }
+
     fun stashPlaylist(playlist: PlaylistItem) {
         viewModelScope.launch {
             flowRepo.stashPlaylist(
