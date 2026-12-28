@@ -657,6 +657,7 @@ class FlowRepository(
         val poolSize = 50
         val dayMillis = 24 * 60 * 60 * 1000L
         val daysRecentWindow = 14
+        val daysGraveyardWindow = 28
         return when (autoType) {
             AutoPlaylistType.TOP_LISTENS -> {
                 songSearchCacheDao.getTopListenedSongIds(
@@ -689,7 +690,11 @@ class FlowRepository(
                 )
             }
             AutoPlaylistType.GRAVEYARD -> {
-                songSearchCacheDao.getLeastRecentSongIds(
+                val now = System.currentTimeMillis()
+                val cutoffMillis = now - (daysGraveyardWindow * dayMillis)
+
+                songSearchCacheDao.getRandomSongIdsBefore(
+                    cutoffMillis = cutoffMillis,
                     limit = poolSize,
                 )
             }

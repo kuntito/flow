@@ -67,27 +67,16 @@ interface SongSearchCacheDao {
     )
     suspend fun getTopListenedSongIds(limit: Int): List<Int>
 
-    /**
-     * songs that aren't in any regular playlist.
-     *
-     * auto playlists don't count, graveyard is one of them,
-     * and counting it would bury its own songs on the next refresh.
-     */
-    /**
-     * songs you've played before, but not in a while.
-     * oldest play first.
-     *
-     * never-played songs are left out, that's unlistened's job.
-     */
-    @Query(
-        """
+    @Query("""
     SELECT songId FROM song_search_cache
-    WHERE recency IS NOT NULL AND recency > 0
-    ORDER BY recency ASC
+    WHERE recency < :cutoffMillis
+    ORDER BY RANDOM()
     LIMIT :limit
-    """
-    )
-    suspend fun getLeastRecentSongIds(limit: Int): List<Int>
+    """)
+    suspend fun getRandomSongIdsBefore(
+        cutoffMillis: Long,
+        limit: Int,
+    ): List<Int>
 }
 
 data class SongRecency(
