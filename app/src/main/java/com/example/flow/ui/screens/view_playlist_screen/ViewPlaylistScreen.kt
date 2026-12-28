@@ -60,6 +60,14 @@ fun ViewPlaylistScreenRoot(
         flowViewModel.onPlayPlaylist(playlistItem)
     }
 
+    val activatePlaylist = {
+        flowViewModel.activatePlaylist(playlistItem)
+    }
+
+    val refreshAutoPlaylist = {
+        flowViewModel.refreshAutoPlaylist(playlistItem)
+    }
+
     val deactivatePlaylist: () -> Unit = flowViewModel::deactivatePlaylist
 
     val goToEditPlaylist = {
@@ -80,8 +88,10 @@ fun ViewPlaylistScreenRoot(
         playSongLater = playSongLater,
         appEventsFlow = appEventsFlow,
         onPlayPlaylist = onPlayPlaylist,
+        onRefreshAutoPlaylist = refreshAutoPlaylist,
         goToEditPlaylist = goToEditPlaylist,
         activePlaylist = activePlaylist,
+        onActivatePlaylist = activatePlaylist,
         onDeactivatePlaylist = deactivatePlaylist,
         onAddSongToPlaylist = openAddToPlaylist,
         onExcludeSongFromPlaylist = excludeSongFromPlaylist
@@ -99,8 +109,10 @@ fun ViewPlaylistScreen(
     playSongLater: (Song) -> Unit,
     appEventsFlow: Flow<AppEvent>,
     onPlayPlaylist: () -> Unit,
+    onRefreshAutoPlaylist: () -> Unit,
     goToEditPlaylist: () -> Unit,
     activePlaylist: PlaylistItem?,
+    onActivatePlaylist: () -> Unit,
     onDeactivatePlaylist: () -> Unit,
     onAddSongToPlaylist: (Song) -> Unit,
     onExcludeSongFromPlaylist: (playlist: PlaylistItem, songId: Int) -> Unit,
@@ -169,8 +181,10 @@ fun ViewPlaylistScreen(
             onPlay = onPlayPlaylist,
             onEdit = goToEditPlaylist,
             isActive = playlist.id == activePlaylist?.id,
+            onActivate = onActivatePlaylist,
             onDeactivate = onDeactivatePlaylist,
             isPlaylistAuto = playlist.isAuto,
+            onRefreshAutoPlaylist = onRefreshAutoPlaylist,
         )
         Box(
             contentAlignment = Alignment.TopCenter, // for snack bar

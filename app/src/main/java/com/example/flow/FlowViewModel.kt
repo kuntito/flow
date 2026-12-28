@@ -860,6 +860,14 @@ class FlowViewModel(
         }
     }
 
+    fun refreshAutoPlaylist(playlist: PlaylistItem) {
+        viewModelScope.launch {
+            flowRepo.refreshAutoPlaylist(
+                playlistId = playlist.id,
+            )
+        }
+    }
+
     fun stashPlaylist(playlist: PlaylistItem) {
         viewModelScope.launch {
             flowRepo.stashPlaylist(

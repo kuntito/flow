@@ -796,21 +796,35 @@ class FlowRepository(
         }
     }
 
+    private suspend fun rebuildAutoPlaylist(
+        playlist: PlaylistEntity,
+    ) {
+        val autoType = playlist.autoType ?: return
+
+        val songIds = getAutoPlaylistSongIds(autoType)
+
+        playlistDao.replacePlaylistSongs(
+            playlistId = playlist.playlistId,
+            songIds = songIds,
+        )
+    }
     suspend fun refreshAutoPlaylists() {
         ensureAutoPlaylists()
 
         val autoPlaylists = playlistDao.getAutoPlaylists()
 
         for (playlist in autoPlaylists) {
-            val autoType = playlist.autoType ?: continue
-
-            val songIds = getAutoPlaylistSongIds(autoType)
-
-            playlistDao.replacePlaylistSongs(
-                playlistId = playlist.playlistId,
-                songIds = songIds,
-            )
+            rebuildAutoPlaylist(playlist)
         }
+    }
+
+    suspend fun refreshAutoPlaylist(
+        playlistId: Int,
+    ) {
+        val autoPlaylists = playlistDao.getAutoPlaylists()
+        val playlist = autoPlaylists.find { it.playlistId == playlistId } ?: return
+
+        rebuildAutoPlaylist(playlist)
     }
 
     suspend fun getEarworms(): Boolean {

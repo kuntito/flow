@@ -1,7 +1,9 @@
 package com.example.flow.ui.screens.view_playlist_screen.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,8 +30,10 @@ fun TopBarViewPlaylistScreen(
     onPlay: () -> Unit,
     onEdit: () -> Unit,
     isActive: Boolean,
+    onActivate: () -> Unit,
     onDeactivate: () -> Unit,
     isPlaylistAuto: Boolean,
+    onRefreshAutoPlaylist: () -> Unit,
 ) {
     val iconSize = 24
     Row(
@@ -85,25 +89,37 @@ fun TopBarViewPlaylistScreen(
                 .weight(1f)
             ,
         ) {
-            if (isActive) {
-                AppSoundBars(
-                    barColor = colorTelli,
-                    modifier = Modifier
-                        .clickable(
-                            onClick = onDeactivate,
-                        )
-                        .size(16.dp)
-                    ,
-                )
-            } else {
-                AppIconButton(
-                    iconRes = R.drawable.ic_play,
-                    onClick = onPlay,
-                    size = 16,
-                )
+            Box(
+                modifier = Modifier
+                    .size(iconSize.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isActive) {
+                    AppSoundBars(
+                        barColor = colorTelli,
+                        modifier = Modifier
+                            .clickable(
+                                onClick = onDeactivate,
+                            )
+                            .size(16.dp)
+                        ,
+                    )
+                } else {
+                    AppIconButton(
+                        iconRes = R.drawable.ic_plug,
+                        onClick = onActivate,
+                        onDoubleClick = onPlay,
+                        size = iconSize,
+                    )
+                }
             }
             if (isPlaylistAuto) {
-                // show nothing
+                AppIconButton(
+                    iconRes = R.drawable.ic_refresh,
+                    onClick = onRefreshAutoPlaylist,
+                    color = colorTelli,
+                    size = iconSize,
+                )
             } else {
                 AppIconButton(
                     iconRes = R.drawable.ic_settings,
