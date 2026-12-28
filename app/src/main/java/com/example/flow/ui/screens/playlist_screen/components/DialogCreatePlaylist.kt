@@ -109,7 +109,7 @@ fun DialogCreatePlaylist(
                         Text(
                             text = "name this joint..",
                             color = colorIsco,
-                            style = tsTodd,
+                            style = tsOrion,
                         )
                     },
                     textStyle = tsOrion,
